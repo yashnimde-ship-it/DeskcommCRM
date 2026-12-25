@@ -192,3 +192,19 @@ describe("lerPlanilhaDeLeads — planilha em espanhol", () => {
     });
   });
 });
+
+describe("lerPlanilhaDeLeads — número da linha é o do arquivo", () => {
+  it("linhas em branco no meio não encolhem o número", () => {
+    const csv = "titulo;valor\nNegócio A;12,00\n\n;;\nNegócio B;abc\n";
+    const resultado = lerPlanilhaDeLeads(csv);
+    if ("erro" in resultado) throw new Error("não deveria ser erro de planilha inteira");
+    expect(resultado.erros.map((e) => e.linha)).toEqual([5]);
+  });
+
+  it("linhas em branco antes do cabeçalho também contam", () => {
+    const csv = "\n\ntitulo;valor\nNegócio B;abc\n";
+    const resultado = lerPlanilhaDeLeads(csv);
+    if ("erro" in resultado) throw new Error("não deveria ser erro de planilha inteira");
+    expect(resultado.erros.map((e) => e.linha)).toEqual([4]);
+  });
+});
